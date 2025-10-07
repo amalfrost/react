@@ -1,0 +1,51 @@
+*{
+    margin: 0;
+
+}
+
+.container{
+  background: azure;
+    display: flex
+;
+align-items: center;
+    gap: 10px;
+    flex-direction: column;
+    /* margin: 0 auto; */
+    margin: 20% 20%;
+    padding: 10px;
+    /* border: 1px solid #a02424; */
+    border-radius: 28px;
+}
+
+.container ul {
+    display: flex
+;
+    flex-direction: column;
+    list-style: none;
+    gap: 8px;
+    padding: 0;
+    width: 100%;
+}
+.container li {
+    border: 1px solid grey;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.container button{
+    height: 40px;
+    cursor: pointer;
+        background: #c0e0c0;
+        width: 100%;
+}
+
+.index{
+        padding: 10PX;
+}
+
+.correct{
+    background: green;
+}
+.wrong{
+    background: red;
+}
