@@ -2,19 +2,33 @@
     margin: 0;
 
 }
-
-.container{
-  background: azure;
+.quizz{
     display: flex
 ;
-align-items: center;
-    gap: 10px;
-    flex-direction: column;
-    /* margin: 0 auto; */
-    margin: 20% 20%;
-    padding: 10px;
-    /* border: 1px solid #a02424; */
-    border-radius: 28px;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    width: 100%;
+}
+
+.container{
+    background: azure;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 10px;
+  justify-content: center;
+
+  /* 🧱 Fixed size */
+  width: 400px;
+  height: 500px;
+
+  /* ✨ Optional: handle overflow gracefully */
+  overflow-y: auto;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    
 }
 
 .container ul {
@@ -30,6 +44,7 @@ align-items: center;
     border: 1px solid grey;
     padding: 10px;
     cursor: pointer;
+    list-style: none;
 }
 
 .container button{
@@ -48,4 +63,26 @@ align-items: center;
 }
 .wrong{
     background: red;
+}
+
+.completion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  animation: pop 0.8s ease;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.completion h2 {
+  font-size: 1.5rem;
+  color: #2d6a4f;
+  text-shadow: 0 0 8px rgba(0, 255, 127, 0.7);
+  margin-bottom: 20px;
 }

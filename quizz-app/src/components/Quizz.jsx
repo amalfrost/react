@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import './Quizz.css'
-import Axios  from 'Axios'
+import confetti from 'canvas-confetti';
+
+import axios from 'axios'
 
 // import {data} from '../assets/data'
 
@@ -8,60 +10,138 @@ import Axios  from 'Axios'
 
 const Quizz = () => {
 
-    const [index , setIndex] = useState(0)
-    const [questions , setQuestions] = useState([index])
+    const [index, setIndex] = useState(0)
     const [lock, setLock] = useState(false)
-     const [data, setData] = useState([]);
+    const [isCorrectAnswer, setIsCorrectAnswer] = useState(null)
+    const [data, setData] = useState(null);
+    const [formattedData, setFormattedData] = useState([]);
+    const [selectedAnswer, setSelectedAnswer] = useState('')
+    const [score, setScore] = useState(0)
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const response = await Axios.get(
-        "https://opentdb.com/api.php?amount=10&category=17&difficulty=hard"
-      );
-      const datares = response.data.results;
-      console.log("Data from API:", datares); // ✅ has data
-      setData(datares);
-    };
+    useEffect(() => {
+        axios.get('https://opentdb.com/api.php?amount=5&category=17&difficulty=easy#').then((response => setData(response.data.results)))
+    }, []);
 
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    console.log("Updated state data:", data); // ✅ shows data after state updates
-  }, []);
-
-
-    function onAnswerClick(e,ans){
-       if(!lock){
-         if(questions.ans === ans){
-            e.target.classList.add('correct')
-            setLock(true)
+    // console.log(data)
+    useEffect(() => {
+        if(data?.length>0){
+            getAnswers()
         }
-        else{
-            e.target.classList.add('wrong')
-            setLock(true)
+    }, [data])
+    let getAnswers = () => {
+        const formatted = data?.map((item) => {
+            const answers = [...item.incorrect_answers, item.correct_answer]
+                .sort(() => Math.random() - 0.5); // shuffle
 
-        }
-       }
-        console.log(e.target)
+            return {
+                question: item.question,
+                correct_answer: item.correct_answer,
+                answers,
+            };
+        });
+
+        setFormattedData(formatted);
     }
-  return (
-<div className="container">
-    <h1>Quizz App</h1>
-    <hr/>
-    {/* <h2>{index+1} {questions.question} </h2> */}
-    {data.map(items=>{
-        <p>{items.question}</p>
-    })}
-    <ul>
-        <li onClick={(e=>onAnswerClick(e,1))} >{questions.option1}</li>
-        <li onClick={(e=>onAnswerClick(e,2))} >{questions.option2}</li>
-        <li onClick={(e=>onAnswerClick(e,3))} >{questions.option3}</li>
-        <li onClick={(e=>onAnswerClick(e,4))} >{questions.option4}</li>
-    </ul>
-    <button>Next</button>
-    <div className="index">1 out of 10 </div>
-</div>  )
+    function handleNextClick() {
+        if (lock) {
+            setSelectedAnswer(null)
+            if(index<=formattedData?.length){
+
+                setIndex(index + 1)
+            }
+            setLock(false)
+        }
+    }
+    function onAnswerClick(e, ans, cAnswer) {
+        if (!lock) {
+            setSelectedAnswer(ans)
+            if (ans === cAnswer) {
+                // setIsCorrectAnswer(true)
+                // e.target.classList.add('correct')
+                setLock(true)
+                setScore(score + 1)
+            }
+            else {
+                // setIsCorrectAnswer(false)
+                // e.target.classList.add('wrong')
+                setLock(true)
+
+            }
+        }
+        console.log(isCorrectAnswer)
+    }
+    useEffect(() => {
+  if (formattedData?.length && index === formattedData?.length) {
+    // Trigger confetti celebration 🎉
+    const duration = 3 * 1000;
+    const end = Date.now() + duration;
+
+    (function frame() {
+      confetti({
+        particleCount: 5,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0 },
+      });
+      confetti({
+        particleCount: 5,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1 },
+      });
+
+      if (Date.now() < end) {
+        requestAnimationFrame(frame);
+      }
+    })();
+  }
+}, [index, formattedData?.length]);
+
+    return (
+       <div className="quizz">
+         <div className="container">
+            <h1>Quizz App</h1>
+            <hr />
+
+            {formattedData ? <div>
+                <ul>{formattedData[index]?.question}</ul>
+                {
+                    formattedData[index]?.answers.map((ans, i) => (
+                        <li
+                            key={i}
+                            className={
+                                selectedAnswer
+                                    ? ans === formattedData[index].correct_answer
+                                        ? 'correct'
+                                        : ans === selectedAnswer
+                                            ? 'wrong'
+                                            : ''
+                                    : ''
+                            }
+                            onClick={(e) => onAnswerClick(e, ans, formattedData[index].correct_answer)}
+                        >
+                            {ans}
+                        </li>
+
+                        // <li key={i} className={selectedAnswer && selectedAnswer === formattedData[index].correct_answer ? 'correct' :'wrong'} onClick={(e=>onAnswerClick(e,ans,formattedData[index].correct_answer))}>{ans}</li>
+                    ))
+                }
+            </div> : <p>Loading ...</p>
+            }
+            {
+                formattedData?.length !== index ?
+           <div>
+             <button onClick={handleNextClick}>Next</button>
+            <div className="index"> {index + 1} out of {formattedData?.length} </div>
+           </div> :
+           <div className="completion">
+    <h2>🎉 Congratulations! You scored {score} / {formattedData.length}</h2>
+    <button onClick={() => window.location.reload()}>Play Again</button>
+  </div>
+            }
+        </div>
+       </div>
+        )
 }
 
 export default Quizz
