@@ -19,7 +19,7 @@ const Quizz = () => {
     const [score, setScore] = useState(0)
 
     useEffect(() => {
-        axios.get('https://opentdb.com/api.php?amount=5&category=17&difficulty=easy#').then((response => setData(response.data.results)))
+        // axios.get('https://opentdb.com/api.php?amount=5&category=17&difficulty=easy#').then((response => setData(response.data.results)))
     }, []);
 
     // console.log(data)
